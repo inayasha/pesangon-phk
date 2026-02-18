@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Pintar Kompensasi & Pesangon</title>
+
+  <!-- 1. Tailwind CSS (Styling) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 2. React & ReactDOM (Core Library) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- 3. Babel (Agar browser mengerti kode JSX) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Custom Scrollbar agar rapi */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50">
+  <div id="root"></div>
+
+  <!-- SCRIPT UTAMA (KODE APLIKASI) -->
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- IKON ---
+    const IconCalculator = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" /><line x1="8" x2="16" y1="6" y2="6" /><line x1="16" x2="16" y1="14" y2="18" /><path d="M16 10h.01" /><path d="M12 10h.01" /><path d="M8 10h.01" /><path d="M12 14h.01" /><path d="M8 14h.01" /><path d="M12 18h.01" /><path d="M8 18h.01" /></svg>;
+    const IconFileText = ({ size = 24, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /></svg>;
+    const IconBriefcase = ({ size = 24, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="20" height="14" x="2" y="7" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>;
+    const IconInfo = ({ size = 24, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>;
+    const IconAlertCircle = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg>;
+    const IconChevronRight = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m9 18 6-6-6-6" /></svg>;
+    const IconChevronDown = ({ size = 24, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m6 9 6 6 6-6" /></svg>;
+    const IconChevronUp = ({ size = 24, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m18 15-6-6-6 6" /></svg>;
+    const IconHelpCircle = ({ size = 24 }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>;
+    const IconTable2 = ({ size = 24 }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18" /></svg>;
+    const IconReceipt = ({ size = 24, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1Z" /><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /><path d="M12 17V7" /></svg>;
+
+
+    // --- DATA & LOGIC UTILITIES ---
+
+    // CLUSTER 1: Atas Permohonan/Inisiatif Pekerja
+    const REASONS_WORKER = [
+      {
+        id: 'resign',
+        label: 'Mengundurkan Diri',
+        pasal: 'Pasal 50',
+        desc: 'Pekerja mengundurkan diri atas kemauan sendiri dan memenuhi syarat.',
+        multipliers: { up: 0, upmk: 0, uph: 1 },
+        note: 'Hanya berhak UPH + Uang Pisah (jika diatur).'
+      },
+      {
+        id: 'merger_worker_refuse',
+        label: 'Merger/Peleburan/Pemisahan (Pekerja Menolak)',
+        pasal: 'Pasal 41 ayat (2)',
+        desc: 'Pekerja tidak bersedia melanjutkan hubungan kerja karena Merger/Peleburan/Pemisahan.',
+        multipliers: { up: 0.5, upmk: 1, uph: 1 },
+        note: '0.5x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'acquisition_worker_refuse',
+        label: 'Pengambilalihan (Pekerja Menolak karena Perubahan Syarat Kerja)',
+        pasal: 'Pasal 42 ayat (2)',
+        desc: 'Pekerja tidak bersedia melanjutkan karena perubahan syarat kerja akibat Pengambilalihan.',
+        multipliers: { up: 0.5, upmk: 1, uph: 1 },
+        note: '0.5x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'worker_request_employer_fault',
+        label: 'Permohonan Pekerja (Pengusaha Melakukan Kesalahan sesuai Pasal 36 huruf g)',
+        pasal: 'Pasal 48',
+        desc: 'Pekerja mengajukan PHK karena pengusaha melakukan perbuatan tidak baik (sesuai Pasal 36 huruf g).',
+        multipliers: { up: 1, upmk: 1, uph: 1 },
+        note: '1x Pesangon + 1x UPMK + UPH.'
+      }
+    ];
+
+    // CLUSTER 2: Atas Inisiatif Pengusaha / Demi Hukum
+    const REASONS_EMPLOYER = [
+      {
+        id: 'merger_employer_refuse',
+        label: 'Merger/Peleburan/Pemisahan (Pekerja Menolak HK atau Pengusaha Tidak Menerima Pekerja Kembali)',
+        pasal: 'Pasal 41 ayat (1)',
+        desc: 'Pekerja menolak Hubungan Kerja atau pengusaha tidak bersedia menerima pekerja karena Merger/Peleburan/Pemisahan.',
+        multipliers: { up: 1, upmk: 1, uph: 1 },
+        note: '1x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'acquisition_employer_general',
+        label: 'Pengambilalihan (Umum)',
+        pasal: 'Pasal 42 ayat (1)',
+        desc: 'PHK karena alasan Pengambilalihan Perusahaan (Akuisisi).',
+        multipliers: { up: 1, upmk: 1, uph: 1 },
+        note: '1x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'eff_loss',
+        label: 'Efisiensi (Perusahaan Rugi)',
+        pasal: 'Pasal 43 ayat (1)',
+        desc: 'Efisiensi disebabkan Perusahaan mengalami kerugian.',
+        multipliers: { up: 0.5, upmk: 1, uph: 1 },
+        note: '0.5x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'eff_prevent',
+        label: 'Efisiensi (Mencegah Rugi)',
+        pasal: 'Pasal 43 ayat (2)',
+        desc: 'Efisiensi untuk mencegah kerugian (Perusahaan belum rugi).',
+        multipliers: { up: 1, upmk: 1, uph: 1 },
+        note: '1x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'closed_loss',
+        label: 'Tutup (Rugi)',
+        pasal: 'Pasal 44 ayat (1)',
+        desc: 'Perusahaan tutup yang disebabkan mengalami kerugian terus menerus selama 2 tahun.',
+        multipliers: { up: 0.5, upmk: 1, uph: 1 },
+        note: '0.5x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'closed_noloss',
+        label: 'Tutup (Bukan Karena Rugi)',
+        pasal: 'Pasal 44 ayat (2)',
+        desc: 'Perusahaan tutup bukan karena rugi (misal: efisiensi strategis).',
+        multipliers: { up: 1, upmk: 1, uph: 1 },
+        note: '1x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'force_majeure_close',
+        label: 'Force Majeure (Tutup)',
+        pasal: 'Pasal 45 ayat (1)',
+        desc: 'Perusahaan tutup yang disebabkan keadaan memaksa (force majeure).',
+        multipliers: { up: 0.5, upmk: 1, uph: 1 },
+        note: '0.5x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'force_majeure_open',
+        label: 'Force Majeure (Tidak Tutup)',
+        pasal: 'Pasal 45 ayat (2)',
+        desc: 'Keadaan memaksa (force majeure) tetapi perusahaan tidak tutup.',
+        multipliers: { up: 0.75, upmk: 1, uph: 1 },
+        note: '0.75x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'pkpu_loss',
+        label: 'PKPU (Rugi)',
+        pasal: 'Pasal 46 ayat (1)',
+        desc: 'Penundaan Kewajiban Pembayaran Utang (PKPU) karena perusahaan rugi.',
+        multipliers: { up: 0.5, upmk: 1, uph: 1 },
+        note: '0.5x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'pkpu_noloss',
+        label: 'PKPU (Bukan Karena Rugi)',
+        pasal: 'Pasal 46 ayat (2)',
+        desc: 'Penundaan Kewajiban Pembayaran Utang (PKPU) bukan karena rugi.',
+        multipliers: { up: 1, upmk: 1, uph: 1 },
+        note: '1x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'bankruptcy',
+        label: 'Pailit',
+        pasal: 'Pasal 47',
+        desc: 'Perusahaan dinyatakan Pailit.',
+        multipliers: { up: 0.5, upmk: 1, uph: 1 },
+        note: '0.5x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'violation_sp3',
+        label: 'Pelanggaran (SP3)',
+        pasal: 'Pasal 52 ayat (1)',
+        desc: 'Melakukan pelanggaran setelah diberikan SP1, SP2, SP3.',
+        multipliers: { up: 0.5, upmk: 1, uph: 1 },
+        note: '0.5x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'urgent_violation',
+        label: 'Pelanggaran Mendesak (Diatur di PK/PP/PKB)',
+        pasal: 'Pasal 52 ayat (2)',
+        desc: 'Pelanggaran bersifat mendesak yang diatur dalam Perjanjian Kerja/PP/PKB.',
+        multipliers: { up: 0, upmk: 0, uph: 1 },
+        note: 'Tidak dapat Pesangon & UPMK. Hanya UPH + Uang Pisah.'
+      },
+      {
+        id: 'mangkir',
+        label: 'Mangkir (5 Hari/Lebih)',
+        pasal: 'Pasal 51',
+        desc: 'Pekerja mangkir 5 hari kerja berturut-turut, dipanggil 2x secara patut.',
+        multipliers: { up: 0, upmk: 0, uph: 1 },
+        note: 'Hanya berhak UPH dan Uang Pisah.'
+      },
+      {
+        id: 'pension',
+        label: 'Pensiun',
+        pasal: 'Pasal 56',
+        desc: 'Memasuki usia pensiun sesuai perjanjian.',
+        multipliers: { up: 1.75, upmk: 1, uph: 1 },
+        note: '1.75x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'passed_away',
+        label: 'Meninggal Dunia',
+        pasal: 'Pasal 57',
+        desc: 'Pekerja meninggal dunia.',
+        multipliers: { up: 2, upmk: 1, uph: 1 },
+        note: '2x Pesangon + 1x UPMK + UPH.'
+      },
+      {
+        id: 'prolonged_illness',
+        label: 'Sakit Berkepanjangan',
+        pasal: 'Pasal 55',
+        desc: 'Sakit berkepanjangan/cacat akibat kecelakaan kerja > 12 bulan.',
+        multipliers: { up: 2, upmk: 1, uph: 1 },
+        note: '2x Pesangon + 1x UPMK + UPH.'
+      }
+    ];
+
+    // GABUNGKAN UNTUK PENCARIAN LOGIC
+    const ALL_REASONS = [...REASONS_WORKER, ...REASONS_EMPLOYER];
+
+    const formatIDR = (num) => {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(num);
+    };
+
+    const calculateTenure = (startDate, endDate) => {
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+
+      let years = end.getFullYear() - start.getFullYear();
+      let months = end.getMonth() - start.getMonth();
+      let days = end.getDate() - start.getDate();
+
+      if (days < 0) {
+        months--;
+      }
+
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      const diffTime = Math.abs(end - start);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const preciseMonths = diffDays / 30.4167;
+
+      return { years, months, days, preciseMonths };
+    };
+
+    // --- NEW: TAX CALCULATION UTILS ---
+    const calculateSeveranceTax = (amount) => {
+      let remaining = amount;
+      let tax = 0;
+      const details = [];
+
+      // Tier 1: 0 - 50 Juta (0%)
+      if (remaining > 0) {
+        const tier1 = Math.min(remaining, 50000000);
+        tax += tier1 * 0;
+        details.push({ rate: '0%', base: tier1, tax: 0 });
+        remaining -= tier1;
+      }
+
+      // Tier 2: 50 - 100 Juta (5%)
+      if (remaining > 0) {
+        const tier2 = Math.min(remaining, 50000000);
+        const tax2 = tier2 * 0.05;
+        tax += tax2;
+        details.push({ rate: '5%', base: tier2, tax: tax2 });
+        remaining -= tier2;
+      }
+
+      // Tier 3: 100 - 500 Juta (15%)
+      if (remaining > 0) {
+        const tier3 = Math.min(remaining, 400000000);
+        const tax3 = tier3 * 0.15;
+        tax += tax3;
+        details.push({ rate: '15%', base: tier3, tax: tax3 });
+        remaining -= tier3;
+      }
+
+      // Tier 4: > 500 Juta (25%)
+      if (remaining > 0) {
+        const tier4 = remaining;
+        const tax4 = tier4 * 0.25;
+        tax += tax4;
+        details.push({ rate: '25%', base: tier4, tax: tax4 });
+      }
+
+      return { totalTax: tax, details };
+    };
+
+
+    // --- SUB COMPONENTS ---
+
+    const InfoGuide = ({ title, children, isOpen, onToggle, icon: Icon = IconHelpCircle }) => (
+      <div className={`bg-blue-50 border border-blue-100 rounded-xl overflow-hidden mb-6 transition-all duration-300 ${isOpen ? 'shadow-md' : ''}`}>
+        <button
+          onClick={onToggle}
+          className="w-full flex justify-between items-center p-4 text-left bg-blue-100/50 hover:bg-blue-100 transition-colors"
+        >
+          <div className="flex items-center gap-2 text-blue-800 font-semibold">
+            <Icon size={18} />
+            <span>{title}</span>
+          </div>
+          {isOpen ? <IconChevronUp size={18} className="text-blue-600" /> : <IconChevronDown size={18} className="text-blue-600" />}
+        </button>
+
+        {isOpen && (
+          <div className="p-4 text-sm text-slate-600 space-y-3 bg-blue-50/50 animate-in slide-in-from-top-2 duration-200">
+            {children}
+          </div>
+        )}
+      </div>
+    );
+
+    const TooltipIcon = ({ text }) => (
+      <div className="group relative inline-block ml-2 align-middle">
+        <IconInfo className="text-slate-400 cursor-help hover:text-blue-500 transition-colors" size={16} />
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-64 bg-slate-800 text-white text-xs rounded-lg p-3 shadow-xl z-[100] pointer-events-none">
+          {text}
+          <div className="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-slate-800"></div>
+        </div>
+      </div>
+    );
+
+    // --- MODULE PKWT ---
+    function PKWTModule() {
+      const [basicSalary, setBasicSalary] = useState(5000000);
+      const [fixedAllowance, setFixedAllowance] = useState(0);
+
+      const [startDate, setStartDate] = useState('');
+      const [endDate, setEndDate] = useState('');
+      const [manualDuration, setManualDuration] = useState('');
+      const [useDateRange, setUseDateRange] = useState(true);
+      const [showInfo, setShowInfo] = useState(false);
+
+      const [duration, setDuration] = useState(0);
+      const [compensation, setCompensation] = useState(0);
+
+      // Derived state for total salary
+      const totalSalary = (parseFloat(basicSalary) || 0) + (parseFloat(fixedAllowance) || 0);
+
+      useEffect(() => {
+        let months = 0;
+        if (useDateRange && startDate && endDate) {
+          const tenure = calculateTenure(startDate, endDate);
+          months = tenure.preciseMonths;
+        } else if (!useDateRange && manualDuration) {
+          months = parseFloat(manualDuration);
+        }
+        setDuration(months);
+
+        if (months >= 1) {
+          const result = (months / 12) * totalSalary;
+          setCompensation(result);
+        } else {
+          setCompensation(0);
+        }
+      }, [basicSalary, fixedAllowance, startDate, endDate, manualDuration, useDateRange, totalSalary]);
+
+      return (
+        <div className="grid md:grid-cols-12 gap-0">
+          <div className="md:col-span-7 p-6 md:p-8 space-y-6 rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none">
+            <div className="border-b border-slate-100 pb-4">
+              <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                <IconFileText className="text-blue-600" />
+                Kalkulator Kompensasi PKWT
+              </h2>
+              <p className="text-slate-500 text-sm mt-1">
+                Hitung hak kompensasi saat kontrak berakhir.
+              </p>
+            </div>
+
+            <InfoGuide
+              title="Apa itu Uang Kompensasi PKWT?"
+              isOpen={showInfo}
+              onToggle={() => setShowInfo(!showInfo)}
+            >
+              <ul className="list-disc list-inside space-y-2">
+                <li>
+                  <strong>Untuk Siapa?</strong> <span className="text-slate-500">Khusus Karyawan Kontrak (PKWT).</span>
+                </li>
+                <li>
+                  <strong>Kenapa Ada?</strong> <span className="text-slate-500">Sebagai bentuk keadilan ("tanda terima kasih") dari perusahaan karena karyawan kontrak tidak mendapatkan pesangon saat masa kerja berakhir.</span>
+                </li>
+                <li>
+                  <strong>Pajak:</strong> <span className="text-slate-500">Dikenakan PPh 21 tarif umum (bukan final) sebagai penghasilan tidak teratur. Tarif tergantung total penghasilan tahunan Anda (PTKP & Lapisan Tarif Pasal 17).</span>
+                </li>
+              </ul>
+            </InfoGuide>
+
+            <div className="space-y-4">
+              {/* SPLIT SALARY INPUTS */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">Gaji Pokok</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold">Rp</span>
+                    <input
+                      type="number"
+                      value={basicSalary}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setBasicSalary(val === '' ? '' : parseFloat(val));
+                      }}
+                      className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="flex items-center text-sm font-semibold text-slate-700 mb-2">
+                    Tunjangan Tetap
+                    <TooltipIcon text="Tunjangan yang tidak dipengaruhi kehadiran (cth: Tunjangan Jabatan). Jangan masukkan Uang Makan/Transport harian." />
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold">Rp</span>
+                    <input
+                      type="number"
+                      value={fixedAllowance}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFixedAllowance(val === '' ? '' : parseFloat(val));
+                      }}
+                      className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Total Salary Display */}
+              <div className="bg-slate-50 px-4 py-2 rounded-lg border border-slate-100 flex justify-between items-center text-sm">
+                <span className="text-slate-500">Total Upah (Dasar Hitungan):</span>
+                <span className="font-bold text-slate-700">{formatIDR(totalSalary)}</span>
+              </div>
+
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div className="flex items-center gap-4 mb-4">
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="radio" name="mode" checked={useDateRange} onChange={() => setUseDateRange(true)} className="text-blue-600 focus:ring-blue-500" />
+                    Hitung via Tanggal
+                  </label>
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="radio" name="mode" checked={!useDateRange} onChange={() => setUseDateRange(false)} className="text-blue-600 focus:ring-blue-500" />
+                    Input Durasi Manual
+                  </label>
+                </div>
+
+                {useDateRange ? (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">Mulai Kontrak</label>
+                      <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">Akhir Kontrak</label>
+                      <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500 mb-1">Durasi Total (Bulan)</label>
+                    <input type="number" placeholder="Contoh: 12" value={manualDuration} onChange={(e) => setManualDuration(e.target.value)} className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="md:col-span-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 md:p-8 flex flex-col justify-center relative overflow-hidden rounded-b-2xl md:rounded-r-2xl md:rounded-bl-none">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500 rounded-full mix-blend-overlay filter blur-3xl opacity-20"></div>
+            <div className="absolute bottom-0 left-0 w-32 h-32 bg-indigo-500 rounded-full mix-blend-overlay filter blur-3xl opacity-20"></div>
+            <div className="relative z-10 space-y-6">
+              <div>
+                <h3 className="text-blue-200 text-sm font-medium uppercase tracking-wider mb-1">Masa Kerja Terhitung</h3>
+                <div className="text-3xl font-bold text-white flex items-baseline gap-2">
+                  {duration > 0 ? duration.toFixed(1) : '0'}
+                  <span className="text-lg font-normal text-slate-300">Bulan</span>
+                </div>
+                {duration > 0 && duration < 1 && <span className="text-xs text-red-300 bg-red-900/30 px-2 py-1 rounded mt-2 inline-block">Minimal 1 bulan untuk dapat kompensasi</span>}
+              </div>
+              <div className="h-px bg-slate-700"></div>
+              <div>
+                <h3 className="text-emerald-300 text-sm font-medium uppercase tracking-wider mb-1">Estimasi Kompensasi (Bruto)</h3>
+                <div className="text-4xl md:text-5xl font-bold text-white tracking-tight">{formatIDR(compensation)}</div>
+                <p className="text-slate-400 text-xs mt-2">Rumus: (Masa Kerja / 12) x 1 Bulan Upah</p>
+                <p className="text-slate-400 text-xs mt-1 italic opacity-70">Belum termasuk pot. PPh 21 (Tarif Umum)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- MODULE PHK ---
+    function PHKModule() {
+      const [basicSalary, setBasicSalary] = useState(8000000);
+      const [fixedAllowance, setFixedAllowance] = useState(0);
+
+      const [workDaysType, setWorkDaysType] = useState('25');
+      const [startDate, setStartDate] = useState('');
+      const [endDate, setEndDate] = useState('');
+      const [reasonId, setReasonId] = useState('eff_loss');
+      const [showInfo, setShowInfo] = useState(false);
+      const [showTaxDetails, setShowTaxDetails] = useState(false);
+
+      const [leaveDaysLeft, setLeaveDaysLeft] = useState(0);
+      const [otherRights, setOtherRights] = useState(0);
+
+      const [tenureData, setTenureData] = useState({ years: 0, months: 0 });
+      const [finalCalculation, setFinalCalculation] = useState({
+        up: 0, upmk: 0, uph: 0, total: 0, multipliers: { up: 1, upmk: 1 }, monthsUP: 0, monthsUPMK: 0, divisor: 25,
+        tax: 0, taxDetails: []
+      });
+
+      // Derived total salary
+      const totalSalary = (parseFloat(basicSalary) || 0) + (parseFloat(fixedAllowance) || 0);
+
+      useEffect(() => {
+        if (startDate && endDate) {
+          const data = calculateTenure(startDate, endDate);
+          setTenureData(data);
+        }
+      }, [startDate, endDate]);
+
+      useEffect(() => {
+        const reason = ALL_REASONS.find(r => r.id === reasonId) || ALL_REASONS[0];
+        const { years } = tenureData;
+
+        const currentSalary = totalSalary;
+        const currentLeave = leaveDaysLeft === '' ? 0 : leaveDaysLeft;
+        const currentOther = otherRights === '' ? 0 : otherRights;
+        const currentDivisor = parseInt(workDaysType);
+
+        let monthsUP = 0;
+        if (years < 1) monthsUP = 1;
+        else if (years < 9) monthsUP = years + 1;
+        else monthsUP = 9;
+
+        if (years < 1) monthsUP = 1;
+        else if (years < 2) monthsUP = 2;
+        else if (years < 3) monthsUP = 3;
+        else if (years < 4) monthsUP = 4;
+        else if (years < 5) monthsUP = 5;
+        else if (years < 6) monthsUP = 6;
+        else if (years < 7) monthsUP = 7;
+        else if (years < 8) monthsUP = 8;
+        else monthsUP = 9;
+
+        const baseUP = monthsUP * currentSalary;
+        const finalUP = baseUP * reason.multipliers.up;
+
+        let monthsUPMK = 0;
+        if (years < 3) monthsUPMK = 0;
+        else if (years < 6) monthsUPMK = 2;
+        else if (years < 9) monthsUPMK = 3;
+        else if (years < 12) monthsUPMK = 4;
+        else if (years < 15) monthsUPMK = 5;
+        else if (years < 18) monthsUPMK = 6;
+        else if (years < 21) monthsUPMK = 7;
+        else if (years < 24) monthsUPMK = 8;
+        else monthsUPMK = 10;
+
+        const baseUPMK = monthsUPMK * currentSalary;
+        const finalUPMK = baseUPMK * reason.multipliers.upmk;
+
+        const leaveValue = (currentSalary / currentDivisor) * currentLeave;
+        const finalUPH = (leaveValue + currentOther) * reason.multipliers.uph;
+
+        const totalGross = finalUP + finalUPMK + finalUPH;
+
+        // Calculate TAX
+        const { totalTax, details } = calculateSeveranceTax(totalGross);
+
+        setFinalCalculation({
+          up: finalUP,
+          upmk: finalUPMK,
+          uph: finalUPH,
+          total: totalGross,
+          tax: totalTax,
+          taxDetails: details,
+          multipliers: reason.multipliers,
+          monthsUP,
+          monthsUPMK,
+          divisor: currentDivisor
+        });
+
+      }, [basicSalary, fixedAllowance, tenureData, reasonId, leaveDaysLeft, otherRights, workDaysType, totalSalary]);
+
+      const selectedReason = ALL_REASONS.find(r => r.id === reasonId);
+
+      return (
+        <div className="grid lg:grid-cols-12 gap-0">
+          <div className="lg:col-span-7 p-6 md:p-8 space-y-6 rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none">
+            <div className="border-b border-slate-100 pb-4">
+              <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                <IconBriefcase className="text-indigo-600" />
+                Kalkulator Pesangon & PHK
+              </h2>
+              <p className="text-slate-500 text-sm mt-1">
+                Hitung Uang Pesangon, Uang Penghargaan Masa Kerja, dan Uang Penggantian Hak.
+              </p>
+            </div>
+
+            <InfoGuide
+              title="Panduan & Tabel Referensi PHK"
+              isOpen={showInfo}
+              onToggle={() => setShowInfo(!showInfo)}
+              icon={IconTable2}
+            >
+              <div className="space-y-4">
+                
+                {/* 1. TABLE VIEW (HIDDEN ON MOBILE) */}
+                <div className="hidden md:block">
+                  <span className="font-bold text-xs text-slate-700 block mb-2">Tabel Faktor Pengali (Berdasarkan Alasan PHK - PP 35/2021):</span>
+                  <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <table className="w-full text-xs text-left">
+                      <thead className="bg-slate-100 text-slate-600">
+                        <tr>
+                          <th className="p-2 w-1/4">Alasan PHK</th>
+                          <th className="p-2 w-1/4">Dasar Hukum</th>
+                          <th className="p-2 text-center">UP</th>
+                          <th className="p-2 text-center">UPMK</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        <tr className="bg-slate-200"><td colSpan="4" className="p-2 font-bold text-slate-700 text-[10px] uppercase">Atas Permohonan/Inisiatif Pekerja</td></tr>
+                        {REASONS_WORKER.map((reason) => (
+                          <tr key={reason.id} className="hover:bg-slate-50">
+                            <td className="p-2 font-medium text-slate-700 align-top">{reason.label}</td>
+                            <td className="p-2 text-slate-500 align-top">{reason.pasal}</td>
+                            <td className="p-2 text-center text-blue-600 font-bold align-top">{reason.multipliers.up}x</td>
+                            <td className="p-2 text-center text-emerald-600 font-bold align-top">{reason.multipliers.upmk}x</td>
+                          </tr>
+                        ))}
+                        <tr className="bg-slate-200"><td colSpan="4" className="p-2 font-bold text-slate-700 text-[10px] uppercase">Atas Inisiatif Pengusaha / Demi Hukum</td></tr>
+                        {REASONS_EMPLOYER.map((reason) => (
+                          <tr key={reason.id} className="hover:bg-slate-50">
+                            <td className="p-2 font-medium text-slate-700 align-top">{reason.label}</td>
+                            <td className="p-2 text-slate-500 align-top">{reason.pasal}</td>
+                            <td className="p-2 text-center text-blue-600 font-bold align-top">{reason.multipliers.up}x</td>
+                            <td className="p-2 text-center text-emerald-600 font-bold align-top">{reason.multipliers.upmk}x</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* 2. CARD VIEW (SHOWN ONLY ON MOBILE) */}
+                <div className="md:hidden space-y-3">
+                  <div className="font-bold text-slate-700 text-xs uppercase bg-slate-200 p-2 rounded">Atas Permohonan/Inisiatif Pekerja</div>
+                  {REASONS_WORKER.map((reason) => (
+                    <div key={reason.id} className="bg-white p-3 rounded-lg border border-slate-200 shadow-sm flex flex-col gap-2">
+                       <div>
+                         <div className="font-bold text-slate-800 text-sm">{reason.label}</div>
+                         <div className="text-xs text-slate-500 mt-0.5">Dasar Hukum: {reason.pasal}</div>
+                       </div>
+                       <div className="flex gap-2 mt-1">
+                          <div className="flex-1 bg-blue-50 border border-blue-100 text-blue-700 px-2 py-1.5 rounded text-xs text-center">
+                            <span className="block text-[10px] font-medium opacity-70">UP (Pesangon)</span>
+                            <span className="font-bold text-sm">{reason.multipliers.up}x</span>
+                          </div>
+                          <div className="flex-1 bg-emerald-50 border border-emerald-100 text-emerald-700 px-2 py-1.5 rounded text-xs text-center">
+                            <span className="block text-[10px] font-medium opacity-70">UPMK (Masa Kerja)</span>
+                            <span className="font-bold text-sm">{reason.multipliers.upmk}x</span>
+                          </div>
+                       </div>
+                    </div>
+                  ))}
+
+                  <div className="font-bold text-slate-700 text-xs uppercase bg-slate-200 p-2 rounded mt-4">Atas Inisiatif Pengusaha / Demi Hukum</div>
+                  {REASONS_EMPLOYER.map((reason) => (
+                    <div key={reason.id} className="bg-white p-3 rounded-lg border border-slate-200 shadow-sm flex flex-col gap-2">
+                       <div>
+                         <div className="font-bold text-slate-800 text-sm">{reason.label}</div>
+                         <div className="text-xs text-slate-500 mt-0.5">Dasar Hukum: {reason.pasal}</div>
+                       </div>
+                       <div className="flex gap-2 mt-1">
+                          <div className="flex-1 bg-blue-50 border border-blue-100 text-blue-700 px-2 py-1.5 rounded text-xs text-center">
+                            <span className="block text-[10px] font-medium opacity-70">UP (Pesangon)</span>
+                            <span className="font-bold text-sm">{reason.multipliers.up}x</span>
+                          </div>
+                          <div className="flex-1 bg-emerald-50 border border-emerald-100 text-emerald-700 px-2 py-1.5 rounded text-xs text-center">
+                            <span className="block text-[10px] font-medium opacity-70">UPMK (Masa Kerja)</span>
+                            <span className="font-bold text-sm">{reason.multipliers.upmk}x</span>
+                          </div>
+                       </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* TAX GUIDE */}
+                <div className="bg-emerald-50 border border-emerald-100 p-3 rounded-lg text-xs text-emerald-900">
+                  <span className="font-bold block mb-1">💸 Aturan Pajak Pesangon (PPh 21 Final):</span>
+                  Pajak pesangon berbeda dengan pajak gaji. Menggunakan tarif progresif khusus (PP 68/2009):
+                  <ul className="list-disc list-inside mt-1 ml-1 space-y-1">
+                    <li><span className="font-semibold">0%</span> untuk penghasilan s.d. Rp 50 Juta.</li>
+                    <li><span className="font-semibold">5%</span> untuk penghasilan di atas Rp 50 Juta s.d. Rp 100 Juta.</li>
+                    <li><span className="font-semibold">15%</span> untuk penghasilan di atas Rp 100 Juta s.d. Rp 500 Juta.</li>
+                    <li><span className="font-semibold">25%</span> untuk penghasilan di atas Rp 500 Juta.</li>
+                  </ul>
+                </div>
+
+                <div className="bg-amber-50 border border-amber-100 p-3 rounded-lg text-xs text-amber-900">
+                  <span className="font-bold block mb-1">⚠️ Aturan Masa Kerja 3 Tahun (UPMK):</span>
+                  Uang Penghargaan Masa Kerja (UPMK) <strong>TIDAK SELALU ADA</strong>. Sesuai Pasal 40 ayat (3), UPMK hanya diberikan jika masa kerja <strong>minimal 3 tahun</strong>. Jika kurang, nominalnya nol.
+                </div>
+              </div>
+            </InfoGuide>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-slate-500 uppercase">Mulai Kerja</label>
+                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-slate-500 uppercase">Tanggal PHK</label>
+                <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+            </div>
+
+            <div className="bg-indigo-50 border border-indigo-100 p-3 rounded-lg flex items-center gap-2">
+              <IconInfo className="text-indigo-600 w-5 h-5" />
+              <span className="text-indigo-900 text-sm font-medium">
+                Masa Kerja: {tenureData.years} Tahun {tenureData.months} Bulan
+              </span>
+            </div>
+
+            <div className="space-y-4">
+              {/* SPLIT SALARY INPUTS */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">Gaji Pokok</label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold">Rp</span>
+                    <input
+                      type="number"
+                      value={basicSalary}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setBasicSalary(val === '' ? '' : parseFloat(val));
+                      }}
+                      className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="flex items-center text-sm font-semibold text-slate-700 mb-2">
+                    Tunjangan Tetap
+                    <TooltipIcon text="Tunjangan yang tidak dipengaruhi kehadiran (cth: Tunjangan Jabatan). Jangan masukkan Uang Makan/Transport harian." />
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold">Rp</span>
+                    <input
+                      type="number"
+                      value={fixedAllowance}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFixedAllowance(val === '' ? '' : parseFloat(val));
+                      }}
+                      className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Total Salary Display */}
+              <div className="bg-slate-50 px-4 py-2 rounded-lg border border-slate-100 flex justify-between items-center text-sm">
+                <span className="text-slate-500">Total Upah (Dasar Hitungan):</span>
+                <span className="font-bold text-slate-700">{formatIDR(totalSalary)}</span>
+              </div>
+
+              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                <label className="block text-xs font-semibold text-slate-500 mb-2 uppercase">Sistem Hari Kerja (Untuk Perhitungan UPH Cuti)</label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 cursor-pointer text-sm">
+                    <input type="radio" name="workdays" value="25" checked={workDaysType === '25'} onChange={(e) => setWorkDaysType(e.target.value)} className="text-indigo-600 focus:ring-indigo-500" />
+                    6 Hari/Minggu (Bagi 25)
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer text-sm">
+                    <input type="radio" name="workdays" value="21" checked={workDaysType === '21'} onChange={(e) => setWorkDaysType(e.target.value)} className="text-indigo-600 focus:ring-indigo-500" />
+                    5 Hari/Minggu (Bagi 21)
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="flex items-center text-sm font-semibold text-slate-700 mb-2">
+                  Alasan PHK
+                </label>
+                <div className="relative">
+                  <select
+                    value={reasonId}
+                    onChange={(e) => setReasonId(e.target.value)}
+                    className="w-full pl-3 pr-8 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none appearance-none bg-white"
+                  >
+                    <optgroup label="ATAS PERMOHONAN / INISIATIF PEKERJA">
+                      {REASONS_WORKER.map(r => (
+                        <option key={r.id} value={r.id}>{r.label}</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="ATAS INISIATIF PENGUSAHA / DEMI HUKUM">
+                      {REASONS_EMPLOYER.map(r => (
+                        <option key={r.id} value={r.id}>{r.label}</option>
+                      ))}
+                    </optgroup>
+                  </select>
+                  <IconChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 rotate-90 text-slate-400 w-4 h-4 pointer-events-none" />
+                </div>
+
+                <div className="mt-2 p-3 bg-slate-50 rounded-lg border border-slate-100 text-xs text-slate-600">
+                  <span className="font-bold text-slate-700 block mb-1">Dasar Hukum: {selectedReason?.pasal}</span>
+                  {selectedReason?.desc}
+                  <div className="mt-2 pt-2 border-t border-slate-200 text-slate-500 italic">
+                    Rumus: {selectedReason?.note}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="flex items-center text-xs font-semibold text-slate-700 mb-1">
+                    Sisa Cuti (Hari)
+                    <TooltipIcon text={`Nilai 1 hari = Gaji / ${finalCalculation.divisor}`} />
+                  </label>
+                  <input
+                    type="number"
+                    value={leaveDaysLeft}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setLeaveDaysLeft(val === '' ? '' : parseFloat(val));
+                    }}
+                    className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="flex items-center text-xs font-semibold text-slate-700 mb-1">
+                    Hak Lain (Rp)
+                    <TooltipIcon text="Contoh: Bonus tahunan belum cair, Uang Pisah (sesuai kontrak), Klaim medis, dll. Bukan kewajiban UU kecuali diatur di Perjanjian Kerja." />
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="Opsional"
+                    value={otherRights}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setOtherRights(val === '' ? '' : parseFloat(val));
+                    }}
+                    className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-slate-50 border-l border-slate-200 p-6 md:p-8 flex flex-col h-full rounded-b-2xl md:rounded-r-2xl md:rounded-bl-none">
+            <h3 className="text-slate-800 font-bold mb-4">Rincian</h3>
+
+            <div className="space-y-4 flex-grow">
+              <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-600">Uang Pesangon (UP)</h4>
+                    <span className="text-xs text-slate-400">{finalCalculation.monthsUP} bulan upah × {finalCalculation.multipliers.up} (pengali)</span>
+                  </div>
+                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-bold">{finalCalculation.multipliers.up}x</span>
+                </div>
+                <div className="text-lg font-bold text-slate-800">{formatIDR(finalCalculation.up)}</div>
+              </div>
+
+              <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-600">Penghargaan Masa Kerja</h4>
+                    {tenureData.years < 3 ? (
+                      <span className="text-xs text-red-500 font-medium">Masa kerja &lt; 3 Tahun (Tidak Berhak)</span>
+                    ) : (
+                      <span className="text-xs text-slate-400">{finalCalculation.monthsUPMK} bulan upah × {finalCalculation.multipliers.upmk} (pengali)</span>
+                    )}
+                  </div>
+                  <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-bold">{finalCalculation.multipliers.upmk}x</span>
+                </div>
+                <div className="text-lg font-bold text-slate-800">{formatIDR(finalCalculation.upmk)}</div>
+              </div>
+
+              <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-600">Penggantian Hak (UPH)</h4>
+                    <span className="text-xs text-slate-400">
+                      Cuti (Gaji/{finalCalculation.divisor} × {leaveDaysLeft}) + Lainnya
+                    </span>
+                  </div>
+                  <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-bold">1x</span>
+                </div>
+                <div className="text-lg font-bold text-slate-800">{formatIDR(finalCalculation.uph)}</div>
+              </div>
+
+              {/* TAX SECTION */}
+              <div className={`bg-slate-100 rounded-xl overflow-hidden border border-slate-200 transition-all duration-300 ${showTaxDetails ? 'shadow-md' : ''}`}>
+                <button
+                  onClick={() => setShowTaxDetails(!showTaxDetails)}
+                  className="w-full p-4 flex justify-between items-center hover:bg-slate-200 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <IconReceipt size={18} className="text-slate-600" />
+                    <span className="text-sm font-semibold text-slate-700">Simulasi Potongan Pajak</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-red-600">-{formatIDR(finalCalculation.tax)}</span>
+                    {showTaxDetails ? <IconChevronUp size={16} className="text-slate-500" /> : <IconChevronDown size={16} className="text-slate-500" />}
+                  </div>
+                </button>
+
+                {showTaxDetails && (
+                  <div className="p-4 pt-0 text-xs border-t border-slate-200 bg-slate-50">
+                    <p className="mt-3 mb-2 font-semibold text-slate-500">Rincian PPh 21 Final (Progresif):</p>
+                    <ul className="space-y-1">
+                      {finalCalculation.taxDetails.map((tier, idx) => (
+                        <li key={idx} className="flex justify-between">
+                          <span className="text-slate-600">Tarif {tier.rate} (dari {formatIDR(tier.base)})</span>
+                          <span className="text-slate-800 font-mono">{formatIDR(tier.tax)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-3 pt-2 border-t border-slate-200 flex justify-between items-center">
+                      <span className="text-slate-500 font-medium">Total Penghasilan Bruto</span>
+                      <span className="text-slate-800 font-bold text-xs">{formatIDR(finalCalculation.total)}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+            </div>
+
+            <div className="mt-6 pt-6 border-t border-slate-200">
+              <div className="flex justify-between items-end mb-1">
+                <span className="text-sm font-semibold text-slate-500">Total Diterima (Netto)</span>
+              </div>
+              <div className="text-4xl font-bold text-indigo-700">{formatIDR(finalCalculation.total - finalCalculation.tax)}</div>
+              <p className="text-xs text-slate-400 mt-2">Sudah dikurangi PPh 21 Final (Pesangon).</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- MAIN APP ---
+    function App() {
+      const [activeTab, setActiveTab] = useState('pkwt');
+
+      return (
+        <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+          <header className="bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-3 md:p-6 shadow-lg sticky top-0 z-40 transition-all duration-300">
+            <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3 md:gap-0">
+              <div className="flex flex-col md:items-start items-center text-center md:text-left w-full md:w-auto">
+                 <h1 className="text-lg md:text-2xl font-bold tracking-tight leading-tight">Kalkulator Pintar Kompensasi & Pesangon</h1>
+                 <div className="flex flex-wrap justify-center md:justify-start gap-x-3 text-xs md:text-sm text-blue-100 mt-1">
+                    <span>Sesuai PP Nomor 35 Tahun 2021</span>
+                    <span className="hidden md:inline">•</span>
+                    <span className="opacity-90">
+                      Powered by <a href="https://espeje.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">espeje.com</a> & <a href="https://link-gr.id" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">link-gr.id</a>
+                    </span>
+                 </div>
+              </div>
+
+              <div className="flex bg-blue-900/40 p-1 rounded-xl w-full md:w-auto">
+                <button onClick={() => setActiveTab('pkwt')} className={`flex-1 md:flex-none justify-center px-3 py-2 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 flex items-center gap-2 ${activeTab === 'pkwt' ? 'bg-white text-blue-800 shadow-md' : 'text-blue-100 hover:bg-white/10'}`}>
+                  <IconFileText size={16} className="flex-shrink-0" /> Kompensasi PKWT
+                </button>
+                <button onClick={() => setActiveTab('phk')} className={`flex-1 md:flex-none justify-center px-3 py-2 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all duration-200 flex items-center gap-2 ${activeTab === 'phk' ? 'bg-white text-blue-800 shadow-md' : 'text-blue-100 hover:bg-white/10'}`}>
+                  <IconBriefcase size={16} className="flex-shrink-0" /> Pesangon & PHK
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main className="max-w-5xl mx-auto p-4 md:p-6">
+            <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+              <div className={activeTab === 'pkwt' ? 'block' : 'hidden'}>
+                <PKWTModule />
+              </div>
+              <div className={activeTab === 'phk' ? 'block' : 'hidden'}>
+                <PHKModule />
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-start gap-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800 text-sm">
+              <IconAlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <p>
+                <strong>Disclaimer:</strong> Aplikasi ini adalah alat bantu simulasi berdasarkan PP No. 35 Tahun 2021.
+                Hasil perhitungan mungkin berbeda tergantung pada detail Perjanjian Kerja (PK), Perjanjian Kerja Bersama (PKB), Peraturan Perusahaan (PP),
+                dan komponen upah spesifik di perusahaan Anda. Selalu konsultasikan keputusan final dengan tim Legal/HR.
+              </p>
+            </div>
+
+            {/* ADDED FOOTER */}
+            <div className="mt-8 text-center text-sm text-slate-500">
+              {/* Teks lisensi */}
+              <div className="mb-3 text-xs text-slate-400">
+                <i>Code (Single HTML File)</i> pada aplikasi ini bisa anda gunakan secara bebas untuk dikembangkan dan disebarluaskan kembali
+              </div>
+
+              {/* Divider */}
+              <div className="w-full border-t border-slate-300 mb-4"></div>
+
+              {/* Link TOMHUB */}
+              Lihat aplikasi² lain yang bisa mempermudah kerjaanmu di{" "}
+              <a
+                href="https://link-gr.id/tomhub"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 font-semibold hover:underline"
+              >
+                TOMHUB
+              </a>
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+
+</html>
